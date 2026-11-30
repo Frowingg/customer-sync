@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/CustomerSync.Api/CustomerSync.Api.csproj" />
     <Project Path="src/CustomerSync.Core/CustomerSync.Core.csproj" />
+    <Project Path="src/CustomerSync.Functions/CustomerSync.Functions.csproj" />
     <Project Path="src/CustomerSync.Infrastructure/CustomerSync.Infrastructure.csproj" />
     <Project Path="src/Legacy.CustomerService/Legacy.CustomerService.csproj" />
   </Folder>
