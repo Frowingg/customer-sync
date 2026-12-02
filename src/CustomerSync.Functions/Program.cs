@@ -3,6 +3,8 @@ using CustomerSync.Infrastructure;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using CustomerSync.Infrastructure.Auditing;
+
  
 var builder = FunctionsApplication.CreateBuilder(args);
  
@@ -13,6 +15,7 @@ var legacyUrl = builder.Configuration["LegacyService:Url"]
  
 // Same registrations as the API: the Function reuses Core and Infrastructure as they are.
 builder.Services.AddInfrastructure(connectionString, legacyUrl);
+builder.Services.AddCosmosAuditIfConfigured(builder.Configuration); // no-op unless ConnectionStrings:Cosmos is set
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<SyncService>();
  

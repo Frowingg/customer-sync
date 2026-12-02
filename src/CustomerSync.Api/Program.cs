@@ -3,6 +3,7 @@ using CustomerSync.Core.Sync;
 using CustomerSync.Infrastructure;
 using CustomerSync.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using CustomerSync.Infrastructure.Auditing;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +16,7 @@ builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddInfrastructure(connectionString, legacyUrl);
+builder.Services.AddCosmosAuditIfConfigured(builder.Configuration); // no-op unless ConnectionStrings:Cosmos is set
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<SyncService>();
 builder.Services.AddHealthChecks().AddDbContextCheck<CustomerSyncDbContext>();

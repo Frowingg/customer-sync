@@ -11,7 +11,9 @@ The domain and all data are invented. The project exists to demonstrate a typica
 
 - **Legacy side** (`Legacy.CustomerService`): a SOAP service built with [CoreWCF](https://github.com/CoreWCF/CoreWCF) on .NET 10, exposing customer data with a few deliberate anomalies (invalid emails, duplicates, missing fields).
 - **Modern side** (`CustomerSync.Api`): an ASP.NET Core Web API that reads the legacy service, validates each record, inserts or updates customers in SQL Server (Entity Framework Core), and flags problems instead of silently dropping them.
+- **Scheduled sync** (`CustomerSync.Functions`): an Azure Function with a timer trigger runs the same sync on a schedule, reusing Core and Infrastructure unchanged.
 - **Reporting:** every sync run is stored with counters (inserted, updated, unchanged) and a list of discrepancies, available over REST.
+- **Audit log (optional):** when Cosmos DB is configured, each run is also saved as a document with the old and new value of every field it changed. See [Audit log](#audit-log-optional).
 
 ## Architecture
 
@@ -55,6 +57,43 @@ First run against the seeded legacy data (30 records, 5 of them deliberately dir
 
 Running the sync again changes nothing (`inserted: 0`, `unchanged: 26`): the sync is idempotent.
 
+## Scheduled sync (Azure Functions)
+
+`CustomerSync.Functions` runs the sync on a timer (isolated worker, .NET 10). It registers exactly the same services as the API, so the schedule adds no new sync logic: the function only calls `SyncService.RunAsync` and logs the counters.
+
+The schedule comes from the `SyncSchedule` app setting (NCRONTAB, 6 fields, seconds first), so it changes per environment without a code change. The default `0 0 2 * * *` runs every day at 02:00; use `0 * * * * *` (every minute) to try it out.
+
+Run it locally (requires [Azure Functions Core Tools](https://learn.microsoft.com/azure/azure-functions/functions-run-local) v4):
+
+```bash
+docker compose up -d sqlserver legacy azurite cosmos   # dependencies; Azurite backs the timer
+cd src/CustomerSync.Functions
+cp local.settings.example.json local.settings.json     # set your SQL password; never commit this file
+func start
+```
+
+Remove the two `Cosmos` settings from `local.settings.json` to run without the audit log.
+
+## Audit log (optional)
+
+SQL Server keeps the current customers and the counters of each run. The audit log keeps the history: for every run, which customers were inserted, which fields were overwritten (old and new value) and which discrepancies were found, in one [Cosmos DB](https://learn.microsoft.com/azure/cosmos-db/) document per run.
+
+`docker compose up` starts the [Cosmos DB vNext emulator](https://learn.microsoft.com/azure/cosmos-db/emulator-linux) next to the other services and points the API at it. Data Explorer is on port 1234. After a sync:
+
+```bash
+curl http://localhost:5000/api/audit/runs        # recent runs, newest first
+curl http://localhost:5000/api/audit/runs/2      # field-level changes of run 2
+```
+
+Sample entry after a customer was changed in the target and the sync restored it from the legacy source:
+
+```json
+{ "runId": 2, "updated": 1, "unchanged": 25,
+  "changes": [ { "legacyId": 1, "field": "Name", "oldValue": "Nome cambiato", "newValue": "Customer 1" } ] }
+```
+
+It is off by default outside Compose: without `ConnectionStrings:Cosmos` the service behaves exactly as before and `/api/audit/*` returns 404. If Cosmos is down, the sync still succeeds and the failure is logged. Settings (section `Cosmos`): `DatabaseName`, `ContainerName`, `RetentionDays` (default 90), `UseEmulator` (local only). The Azure Function reads the same settings. Design notes and trade-offs: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#audit-log-in-cosmos-db-optional).
+
 ## Develop and test
 
 Requirements: .NET 10 SDK.
@@ -72,4 +111,4 @@ dotnet test --collect:"XPlat Code Coverage" --settings coverlet.runsettings
 
 ## Tech
 
-C#, .NET 10, ASP.NET Core Web API, CoreWCF, Entity Framework Core, SQL Server, xUnit, Docker Compose, GitHub Actions.
+C#, .NET 10, ASP.NET Core Web API, Azure Functions, CoreWCF, Entity Framework Core, SQL Server, Azure Cosmos DB, xUnit, Docker Compose, GitHub Actions.
