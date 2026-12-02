@@ -6,7 +6,8 @@
 - [x] 4. Infrastructure: EF Core + migrations, SOAP client
 - [x] 5. API endpoints + Swagger + health check
 - [x] 6. API tests (`WebApplicationFactory`)
-- [ ] 7. README polish: diagram, screenshots, sample run output
+- [x] 7. README polish: diagram, screenshots, sample run output
+- [x] 8. Optional Cosmos DB audit log with field-level run history
 
 ## Possible next steps
 

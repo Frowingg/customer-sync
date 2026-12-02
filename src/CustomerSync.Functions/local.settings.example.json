@@ -1,0 +1,12 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "SyncSchedule": "0 0 2 * * *",
+    "ConnectionStrings__Default": "Server=localhost,1433;Database=CustomerSync;User Id=sa;Password=<your MSSQL_SA_PASSWORD>;TrustServerCertificate=True",
+    "LegacyService__Url": "http://localhost:5001/CustomerService.svc",
+    "ConnectionStrings__Cosmos": "AccountEndpoint=https://localhost:8081/;AccountKey=C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==;",
+    "Cosmos__UseEmulator": "true"
+  }
+}
