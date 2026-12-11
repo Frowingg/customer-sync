@@ -103,7 +103,7 @@ dotnet build
 dotnet test
 ```
 
-Test coverage: **83.6% lines · 80.4% branches** (EF Core migrations excluded). To reproduce:
+Test coverage: **76.7% lines · 67.7% branches** (EF Core migrations excluded). Core logic: 98.3% lines. The Cosmos DB adapter and the Azure Function have no automated tests. To reproduce:
 
 ```bash
 dotnet test --collect:"XPlat Code Coverage" --settings coverlet.runsettings
