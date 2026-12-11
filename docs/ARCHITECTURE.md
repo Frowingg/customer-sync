@@ -22,11 +22,12 @@ flowchart LR
 |---|---|---|
 | `Legacy.CustomerService` | ASP.NET Core + CoreWCF | Simulates the legacy system. SOAP contract `ICustomerService`. Seeded with deterministic data, including anomalies. |
 | `CustomerSync.Core` | Class library | Domain model, validation, comparison, sync orchestration. No dependency on EF or WCF: depends only on interfaces. |
-| `CustomerSync.Infrastructure` | Class library | EF Core `DbContext` and migrations, SQL Server store, SOAP client implementing `ICustomerSource`. |
-| Optional Cosmos DB audit log (Auditing/).
+| `CustomerSync.Infrastructure` | Class library | EF Core `DbContext` and migrations, SQL Server store, SOAP client implementing `ICustomerSource`. Optional Cosmos DB audit log (`Auditing/`). |
 | `CustomerSync.Api` | ASP.NET Core Web API | REST endpoints, DI wiring, OpenAPI, health check. |
-| `CustomerSync.Core.Tests` | xUnit | Unit tests for validation, comparison and `SyncService` (with fakes). |
-| `CustomerSync.Api.Tests` | xUnit | Endpoint tests with `WebApplicationFactory`, in-memory SQLite and a fake source. |
+| `CustomerSync.Functions` | Azure Functions (isolated worker) | Timer-triggered sync (`SyncSchedule` setting), same Core and Infrastructure registrations as the API. |
+| `CustomerSync.Core.Tests` | xUnit | Unit tests for validation, comparison, `SyncService` and the audit builder (with fakes). |
+| `CustomerSync.Infrastructure.Tests` | xUnit | SOAP client against the real legacy service, audit decorator and Cosmos document mapping (with fakes). |
+| `CustomerSync.Api.Tests` | xUnit | Endpoint tests with `WebApplicationFactory`, in-memory SQLite and a fake source, including the audit endpoints. |
 
 Dependencies point inward: `Api` → `Infrastructure` → `Core`.
 

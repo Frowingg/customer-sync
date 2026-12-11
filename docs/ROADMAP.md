@@ -8,6 +8,7 @@
 - [x] 6. API tests (`WebApplicationFactory`)
 - [x] 7. README polish: diagram, screenshots, sample run output
 - [x] 8. Optional Cosmos DB audit log with field-level run history
+- [x] 9. Scheduled sync with an Azure Function (timer trigger)
 
 ## Possible next steps
 
